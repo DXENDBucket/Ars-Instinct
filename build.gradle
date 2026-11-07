@@ -6,7 +6,10 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() 
 repositories { mavenCentral() }
 sourceSets {
     main { java.srcDir 'common/src/main/java'; resources.srcDir 'common/src/main/resources' }
-    gameTest { java.srcDir 'common/src/gameTest/java'; compileClasspath += sourceSets.main.output; runtimeClasspath += sourceSets.main.output }
+    gameTest {
+        java.srcDir 'common/src/gameTest/java'; compileClasspath += sourceSets.main.output; runtimeClasspath += sourceSets.main.output
+        if(!providers.gradleProperty('withZero').getOrElse('false').toBoolean())java.exclude '**/ZeroMobGameTests.java'
+    }
 }
 configurations { gameTestImplementation.extendsFrom implementation; gameTestCompileOnly.extendsFrom compileOnly; gameTestRuntimeOnly.extendsFrom runtimeOnly }
 evaluationDependsOn(':ars-conflux')
@@ -18,14 +21,15 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('run/gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'ars_instinct'
-            jvmArgument '-Xmx1000m'
+            systemProperty 'neoforge.enabledGameTestNamespaces', providers.gradleProperty('gameTestNamespaces').getOrElse('ars_instinct')
+            jvmArgument '-Xmx'+providers.gradleProperty('gameTestHeap').getOrElse('1000m')
         }
     }
     mods { ars_conflux { sourceSet core }; ars_instinct { sourceSet sourceSets.main; sourceSet sourceSets.gameTest } }
 }
 dependencies {
     implementation project(':ars-conflux')
+    gameTestCompileOnly fileTree(dir: '../Ars-Conflux/libs/zero', include: '*.jar')
     compileOnly fileTree(dir: '../Ars-Conflux/libs', include: ['ars*.jar','curios.jar','geckolib.jar'])
     runtimeOnly fileTree(dir: '../Ars-Conflux/libs', include: ['ars.jar','curios.jar','geckolib.jar'])
 }

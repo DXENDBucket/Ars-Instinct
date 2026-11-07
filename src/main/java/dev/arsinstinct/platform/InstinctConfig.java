@@ -3,9 +3,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 public final class InstinctConfig {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue ENABLED;
+    public static final ModConfigSpec.BooleanValue ENABLED,PHASED_CASTING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ENTITY_TYPES;
-    public static final ModConfigSpec.IntValue GOAL_PRIORITY;
+    public static final ModConfigSpec.IntValue GOAL_PRIORITY,PHASED_HOLD_TICKS;
     public static final ModConfigSpec.DoubleValue MOVEMENT_SPEED,MAXIMUM_MANA,MANA_REGENERATION;
     static {
         var b=new ModConfigSpec.Builder();
@@ -16,7 +16,12 @@ public final class InstinctConfig {
         MOVEMENT_SPEED=b.defineInRange("movement_speed",1.0,0,16);
         MAXIMUM_MANA=b.comment("Optional per-entity base capacity override for installed mobs. -1 keeps native Ars/content policy.").defineInRange("maximum_mana",-1.0,-1,Integer.MAX_VALUE);
         MANA_REGENERATION=b.comment("Optional mana per second. -1 keeps native Ars/content policy.").defineInRange("mana_regeneration",-1.0,-1,1000000);
-        SPEC=b.build();
+        b.push("phased_casting");
+        PHASED_CASTING=b.comment("Allow optional Core multi-phase tools on already opted-in mobs. Does not install AI or flatten phase slots when disabled.").define("enabled",true);
+        PHASED_HOLD_TICKS=b.comment("Default hold duration after preparation, in ticks. Native tool settings still control the repeat interval.").defineInRange("hold_ticks",60,1,72000);
+        b.pop();SPEC=b.build();
     }
+    public static boolean phasedCasting(){return SPEC.isLoaded()?PHASED_CASTING.get():PHASED_CASTING.getDefault();}
+    public static int phasedHoldTicks(){return SPEC.isLoaded()?PHASED_HOLD_TICKS.get():PHASED_HOLD_TICKS.getDefault();}
     private InstinctConfig() {}
 }

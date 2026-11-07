@@ -27,6 +27,7 @@ public final class SpellCombatController {
     public SpellCombatController(CombatBackend backend) {this(backend,Policy.DEFAULT);}
     public SpellCombatController(CombatBackend backend,Policy policy) {this.backend=Objects.requireNonNull(backend);this.policy=Objects.requireNonNull(policy);}
     public Plan current() {return plan;}
+    public void stop(LivingEntity actor){backend.stop(actor);clear();}
     public void clear() {plan=null;enemy=null;toolSnapshot=ItemStack.EMPTY;}
     private static long score(Map<?,Integer> durations) {
         long max=durations.values().stream().mapToLong(v->Math.max(0,v)).max().orElse(0);
@@ -56,7 +57,7 @@ public final class SpellCombatController {
         var candidates=new ArrayList<Plan>();
         for(var program:programs) {
             Spell spell=program.spell();var ability=backend.describe(actor,tool,spell);
-            if(ability==null||ArsSpellAccess.parts(spell).stream().anyMatch(p->!p.isEnabled()))continue;
+            if(ability==null||program.phases().stream().flatMap(s->ArsSpellAccess.parts(s).stream()).anyMatch(p->!p.isEnabled()))continue;
             var target=backend.recipient(actor,tool,enemy,program,ability);
             if(target==null)continue;
             var budget=backend.budget(actor,tool,program);

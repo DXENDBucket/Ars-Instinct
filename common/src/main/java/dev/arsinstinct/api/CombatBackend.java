@@ -10,13 +10,20 @@ import java.util.*;
 
 /** One integration for a tool/resource system, not one AI implementation per creature. Server-thread only. */
 public interface CombatBackend {
-    record Program(int slot,Spell spell) {
-        public Program {Objects.requireNonNull(spell);}
-        // Ars 4 deserializes a fresh Spell on every tool read and has identity-only Spell.equals.
-        // Item snapshots separately guard all tool metadata, including presentation/color changes.
-        @Override public boolean equals(Object other) {return other instanceof Program p&&slot==p.slot()
-                &&dev.arsconflux.api.glyph.ArsSpellAccess.parts(spell).equals(dev.arsconflux.api.glyph.ArsSpellAccess.parts(p.spell()));}
-        @Override public int hashCode() {return 31*slot+dev.arsconflux.api.glyph.ArsSpellAccess.parts(spell).hashCode();}
+    /** spell is the AI description; phases are the original executable recipes. */
+    record Program(int slot,Spell spell,List<Spell> phases) {
+        public Program {Objects.requireNonNull(spell);phases=List.copyOf(phases);if(phases.isEmpty())throw new IllegalArgumentException("No phases");}
+        public Program(int slot,Spell spell){this(slot,spell,List.of(spell));}
+        // Ars 4 re-reads fresh Spell instances. Compare recipes, not object identity.
+        @Override public boolean equals(Object other) {
+            if(!(other instanceof Program p)||slot!=p.slot()||phases.size()!=p.phases().size())return false;
+            for(int i=0;i<phases.size();i++)if(!dev.arsconflux.api.glyph.ArsSpellAccess.parts(phases.get(i))
+                    .equals(dev.arsconflux.api.glyph.ArsSpellAccess.parts(p.phases().get(i))))return false;
+            return true;
+        }
+        @Override public int hashCode() {
+            int hash=slot;for(var phase:phases)hash=31*hash+dev.arsconflux.api.glyph.ArsSpellAccess.parts(phase).hashCode();return hash;
+        }
     }
     record Budget(boolean possible,boolean affordable) {
         public static final Budget UNKNOWN=new Budget(false,false);
@@ -26,6 +33,8 @@ public interface CombatBackend {
     Budget budget(LivingEntity actor,ItemStack tool,Program program);
     boolean available(LivingEntity actor,ItemStack tool,Program program);
     boolean cast(LivingEntity actor,ItemStack tool,InteractionHand hand,Program program);
+    /** Cancel caller-owned ongoing channels on goal removal/unload. */
+    default void stop(LivingEntity actor) {}
     default void select(LivingEntity actor,ItemStack tool,Program program) {}
     /** Relative preference among usable programs. Cannot bypass shared cooldown fairness or payment. */
     default double selectionWeight(LivingEntity actor,ItemStack tool,Program program) {return 1;}

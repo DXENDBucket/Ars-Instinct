@@ -7,11 +7,15 @@ Ars Instinct is a developer-facing library. Its continuing role is to provide re
 ## Scope
 
 - Minecraft 1.21.1 NeoForge / Java 21 and 1.20.1 Forge / Java 17; shared version in `VERSION`.
-- Required: Ars Nouveau and Ars Conflux **0.1.45+**. No Iron, Goety, or modpack dependency.
+- Required: Ars Nouveau and Ars Conflux **0.1.56+**. No Iron, Goety, or modpack dependency.
 - Installation alone does **not** add goals to mobs, grant spells or choose enemies. Core now owns lazy native non-player mana initialization/regeneration.
 - Callers supply a real Ars-capable tool, existing resource lifecycle, native target/navigation, and explicit goal installation.
 
 The first implementation reads a program's starting form and first significant ability. A projectile replacement in the initial form's augments takes priority over following hit effects. Unknown/unlabelled abilities are skipped, rather than guessed to be hostile.
+
+## 0.1.6: optional multi-phase casting
+
+Already opted-in mobs can use Ars Zero 2.0.2 multi-phase tools through Conflux's native non-player entry point on NeoForge 1.21.1. Logical phase groups are planned as one program, with native repeat intervals and a configurable hold duration (default 60 ticks). Real phase payment, preparation, cooldown admission, temporal selection, visual entities and interruption cleanup belong to Core. Zero stays optional; Forge retains ordinary Ars behavior and the shared API. See [configuration, integration and limitations](docs/zero-mob-casting.md).
 
 ## 0.1.5: opt-in projectile awareness
 
@@ -51,7 +55,7 @@ Public types are under `dev.arsinstinct.api`. `CombatBackend` adapts an equipmen
 
 The default `NativeSpellBackend` reads native Ars slots and uses the actual LivingEntity, hand, native resolver, Core-managed native mana, combined resource budgets, shared provider cooldown facts and the active-cast entrypoint. Quotes do not charge resources; the actual provider/resolver performs payment. Estimates cover one initial activation of each paid glyph, not unlimited future scatter/hits/channel ticks. Unknown triggered prices are skipped conservatively. Account capacity is provider-owned. Unknown prices are never treated as free, and unknown capacities are only admitted when already affordable. Native Ars trigger billing includes the first future native effect fees in its estimate.
 
-`SpellCombatController` is caller-owned; clear/release it when the actor unloads, changes role, or is discarded. No global scan, fake-player casting or per-tick world registry. Default decisions every five ticks and navigation every ten ticks; target selection is local to each actor's configured range. Stop/leave lifecycle remains the installing mod's responsibility for controllers outside the supplied goal.
+`SpellCombatController` is caller-owned; stop it when the actor unloads, changes role, or is discarded. No global scan, fake-player casting or per-tick world registry. Default decisions every five ticks and navigation every ten ticks; target selection is local to each actor's configured range. Stop/leave lifecycle remains the installing mod's responsibility for controllers outside the supplied goal.
 
 ## Ability declarations
 

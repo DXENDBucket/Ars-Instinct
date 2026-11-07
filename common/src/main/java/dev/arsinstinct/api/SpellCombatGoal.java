@@ -25,7 +25,7 @@ public final class SpellCombatGoal extends Goal {
     @Override public boolean canContinueToUse() {return canUse();}
     @Override public boolean requiresUpdateEveryTick() {return true;}
     @Override public void start() {decisionDelay=mob.getId()%5;mob.setAggressive(true);}
-    @Override public void stop() {controller.clear();last=null;mob.getNavigation().stop();mob.setAggressive(false);}
+    @Override public void stop() {controller.stop(mob);last=null;mob.getNavigation().stop();mob.setAggressive(false);}
     @Override public void tick() {
         var enemy=mob.getTarget();if(enemy==null)return;
         var tool=mob.getMainHandItem();
